@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>พิชญธิดา สงวนศิลป์ | แฟ้มสะสมผลงาน (Portfolio)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        en: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        },
+                        sage: {
+                            50: '#f4f7f5',
+                            100: '#e3ebe6',
+                            500: '#5c8374',
+                            600: '#47685b',
+                            800: '#2c4239',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ซ่อน Scrollbar สำหรับตัวเลื่อนหลักและให้เลื่อนแบบ Snap ได้นุ่มนวล */
+        body, html {
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+            background-color: #fafafa;
+            color: #18181b;
+        }
+        
+        .slide-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Custom Subtle Scrollbar ภายในสไลด์กรณีเนื้อหายาวบนมือถือ */
+        .slide::-webkit-scrollbar {
+            width: 4px;
+        }
+        .slide::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+        }
+
+        /* Glassmorphism Effect */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(228, 228, 231, 0.8);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(228, 228, 231, 0.9);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Animation สำหรับองค์ประกอบภายในสไลด์ */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .slide.active .fade-up {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+    </style>
+</head>
+<body class="antialiased selection:bg-sage-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav h-16 px-4 sm:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-sage-600 text-white flex items-center justify-center font-en font-semibold text-sm tracking-wider">
+                PS
+            </div>
+            <div>
+                <h1 class="text-sm font-semibold text-zinc-900 leading-none">พิชญธิดา สงวนศิลป์</h1>
+                <p class="text-[11px] text-zinc-500 font-en mt-0.5">PORTFOLIO • 2025</p>
+            </div>
+        </div>
+
+        <!-- Desktop Slide Menu -->
+        <nav class="hidden md:flex items-center gap-1 bg-zinc-100/80 p-1 rounded-full border border-zinc-200/60" id="desktop-nav">
+            <button onclick="goToSlide(0)" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all" data-index="0">หน้าแรก</button>
+            <button onclick="goToSlide(1)" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all" data-index="1">แรงบันดาลใจ</button>
+            <button onclick="goToSlide(2)" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all" data-index="2">ประวัติ & ทักษะ</button>
+            <button onclick="goToSlide(3)" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all" data-index="3">การศึกษา & ผลงาน</button>
+            <button onclick="goToSlide(4)" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all" data-index="4">ฝึกงาน & กิจกรรม</button>
+            <button onclick="goToSlide(5)" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all" data-index="5">ติดต่อ</button>
+        </nav>
+
+        <!-- Slide Counter & Mobile Menu Indicator -->
+        <div class="flex items-center gap-3">
+            <span class="text-xs font-en font-medium text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full border border-zinc-200">
+                <span id="current-slide-num" class="text-zinc-900 font-semibold">01</span> / 06
+            </span>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-16 left-0 right-0 h-0.5 bg-zinc-200 z-50">
+        <div id="progress-bar" class="h-full bg-sage-600 transition-all duration-500" style="width: 16.66%;"></div>
+    </div>
+
+    <!-- Main Horizontal Slider -->
+    <main class="slide-container" id="slider">
+
+        <!-- SLIDE 0: HERO / COVER -->
+        <section class="slide active px-6 sm:px-12 lg:px-24 bg-gradient-to-br from-zinc-50 via-white to-sage-50/50">
+            <div class="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
+                <div class="lg:col-span-7 space-y-6 fade-up">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sage-100/80 text-sage-800 text-xs font-medium border border-sage-200/60">
+                        <span class="w-2 h-2 rounded-full bg-sage-600 animate-pulse"></span>
+                        แฟ้มสะสมผลงานอิเล็กทรอนิกส์ (E-Portfolio)
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <p class="text-sm sm:text-base font-en tracking-widest text-zinc-400 uppercase font-medium">Pitchayathida Sanguansil</p>
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-zinc-900 tracking-tight leading-tight">
+                            นางสาวพิชญธิดา <br>
+                            <span class="text-sage-600">สงวนศิลป์</span>
+                        </h2>
+                    </div>
+
+                    <p class="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-xl font-light">
+                        นักเรียนระดับชั้นมัธยมศึกษาปีที่ 6 แผนการเรียนวิทยาศาสตร์ - คณิตศาสตร์ <br class="hidden sm:inline">
+                        โรงเรียนโนนสังวิทยาคาร สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาเลย หนองบัวลำภู <br>
+                        <span class="font-medium text-zinc-800 mt-1 inline-block">มุ่งมั่นสู่เส้นทางสายวิทยาศาสตร์สุขภาพ พยาบาลศาสตร์ และสาธารณสุขศาสตร์</span>
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button onclick="goToSlide(1)" class="px-6 py-3 rounded-full bg-zinc-900 hover:bg-sage-600 text-white text-sm font-medium transition-colors flex items-center gap-2 shadow-sm">
+                            <span>เริ่มต้นทำความรู้จัก</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="goToSlide(4)" class="px-6 py-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-sm font-medium transition-colors">
+                            ประสบการณ์ฝึกปฏิบัติงาน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Profile Card Minimalist -->
+                <div class="lg:col-span-5 fade-up delay-200 flex justify-center">
+                    <div class="relative w-full max-w-sm">
+                        <div class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-sage-200/60 to-brand-100/60 blur-lg"></div>
+                        <div class="relative glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                            <!-- รูปโปรไฟล์จำลอง (สามารถเปลี่ยน src เป็นรูปจริงของคุณเมื่ออัพขึ้น GitHub) -->
+                            <div class="aspect-[4/4] w-full rounded-2xl bg-sage-50 border border-sage-100 overflow-hidden relative flex flex-col items-center justify-center text-center p-4">
+                                <img src="https://placehold.co/500x500/e3ebe6/2c4239?text=Pitchayathida+S." 
+                                     alt="พิชญธิดา สงวนศิลป์" 
+                                     class="w-full h-full object-cover rounded-xl"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="hidden flex-col items-center justify-center text-sage-600">
+                                    <i data-lucide="user" class="w-16 h-16 stroke-1 mb-2"></i>
+                                    <span class="text-xs font-medium">ใส่รูปภาพของคุณที่นี่ (profile.jpg)</span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-xl border border-zinc-100 flex items-center justify-between">
+                                    <span class="text-xs font-medium text-zinc-800">ชื่อเล่น: อิน (In)</span>
+                                    <span class="text-xs font-en font-semibold text-sage-600">GPAX 3.61</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                                <div class="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-100">
+                                    <p class="text-lg font-bold text-zinc-900 font-en">3.61</p>
+                                    <p class="text-[11px] text-zinc-500">เกรดเฉลี่ย 5 เทอม</p>
+                                </div>
+                                <div class="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-100">
+                                    <p class="text-lg font-bold text-sage-600 font-en">5 วัน</p>
+                                    <p class="text-[11px] text-zinc-500">ฝึกงาน รพ.โนนสัง</p>
+                                </div>
+                                <div class="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-100">
+                                    <p class="text-lg font-bold text-zinc-900 font-en">10+</p>
+                                    <p class="text-[11px] text-zinc-500">เกียรติบัตร & จิตอาสา</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 1: PREFACE & INSPIRATION -->
+        <section class="slide px-6 sm:px-12 lg:px-24 bg-white">
+            <div class="max-w-5xl mx-auto w-full my-auto space-y-8">
+                <div class="space-y-2 fade-up">
+                    <span class="text-xs font-en font-semibold tracking-widest text-sage-600 uppercase">01 • Preface & Inspiration</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-zinc-900">คำนำและแรงบันดาลใจ</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 fade-up delay-100">
+                    <!-- Card 1 -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-sage-300 transition-colors">
+                        <div class="space-y-4">
+                            <div class="w-11 h-11 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center border border-sage-100">
+                                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-zinc-900">ความฝันแห่งการดูแล</h3>
+                            <p class="text-sm text-zinc-600 leading-relaxed font-light">
+                                ตั้งแต่เล็กจนโต ฉันมีความฝันที่อยากดูแลผู้คนด้วยหัวใจแห่งความเมตตา วิชาชีพด้านสุขภาพไม่เพียงเยียวยาความเจ็บป่วยทางร่างกาย แต่ยังเป็นแสงแห่งความหวังให้กับผู้ป่วยและครอบครัวในยามยากลำบาก
+                            </p>
+                        </div>
+                        <div class="pt-6 mt-6 border-t border-zinc-100">
+                            <span class="text-xs text-sage-600 font-medium">หัวใจแห่งความเมตตาและเสียสละ</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-sage-300 transition-colors">
+                        <div class="space-y-4">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
+                                <i data-lucide="sun" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-zinc-900">แรงผลักดันจากครอบครัว</h3>
+                            <p class="text-sm text-zinc-600 leading-relaxed font-light">
+                                เบื้องหลังความมุ่งมั่นคือครอบครัว โดยเฉพาะคุณพ่อที่เป็นผู้พิการซึ่งเป็นแบบอย่างแห่งความอดทนและไม่เคยยอมแพ้ แม้ครอบครัวไม่ได้มีฐานะร่ำรวย แต่เรามีหัวใจที่เข้มแข็ง ทำให้ฉันขยันฝึกฝนตนเองอยู่เสมอ
+                            </p>
+                        </div>
+                        <div class="pt-6 mt-6 border-t border-zinc-100">
+                            <span class="text-xs text-amber-600 font-medium">ความอดทนคือพลังขับเคลื่อน</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-sage-300 transition-colors">
+                        <div class="space-y-4">
+                            <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center border border-brand-100">
+                                <i data-lucide="target" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-zinc-900">เป้าหมายเพื่อบ้านเกิด</h3>
+                            <p class="text-sm text-zinc-600 leading-relaxed font-light">
+                                ตั้งใจศึกษาเล่าเรียนอย่างเต็มความสามารถ เพื่อเติบโตเป็นบุคลากรด้านสุขภาพที่มีความรู้และความสามารถ นำสิ่งที่ได้เรียนรู้กลับมาพัฒนาและดูแลผู้คนในจังหวัดหนองบัวลำภูให้มีสุขภาพดีอย่างยั่งยืน
+                            </p>
+                        </div>
+                        <div class="pt-6 mt-6 border-t border-zinc-100">
+                            <span class="text-xs text-brand-600 font-medium">ตอบแทนสังคมและบ้านเกิด</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quote Banner -->
+                <div class="p-6 rounded-3xl bg-zinc-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 fade-up delay-200">
+                    <div class="space-y-1">
+                        <p class="text-sm sm:text-base font-light italic text-zinc-200">
+                            "ทุกก้าวที่ผ่านมาคือแรงบันดาลใจให้ฉันเติบโตขึ้น ไม่เพียงแค่ในฐานะนักเรียน แต่ในฐานะคนคนหนึ่งที่อยากใช้ความรู้และหัวใจเพื่อสร้างสิ่งดีงามให้กับสังคม"
+                        </p>
+                    </div>
+                    <span class="text-xs font-medium text-sage-300 whitespace-nowrap">— พิชญธิดา สงวนศิลป์</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: PROFILE & SKILLS -->
+        <section class="slide px-6 sm:px-12 lg:px-24 bg-zinc-50/70">
+            <div class="max-w-5xl mx-auto w-full my-auto space-y-6">
+                <div class="space-y-1 fade-up">
+                    <span class="text-xs font-en font-semibold tracking-widest text-sage-600 uppercase">02 • Personal Profile & Skills</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-zinc-900">ข้อมูลส่วนตัวและทักษะความสามารถ</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 fade-up delay-100">
+                    <!-- ข้อมูลส่วนตัว -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                        <div class="flex items-center gap-3 border-b border-zinc-100 pb-4">
+                            <i data-lucide="id-card" class="w-5 h-5 text-sage-600"></i>
+                            <h3 class="font-semibold text-zinc-900">ประวัติส่วนบุคคล (Biography)</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 text-sm">
+                            <div>
+                                <p class="text-xs text-zinc-400">ชื่อ - นามสกุล</p>
+                                <p class="font-medium text-zinc-900 mt-0.5">นางสาวพิชญธิดา สงวนศิลป์</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-zinc-400">ชื่อเล่น / อายุ</p>
+                                <p class="font-medium text-zinc-900 mt-0.5">อิน • 17 ปี (เกิด 30 มกราคม 2551)</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-zinc-400">สัญชาติ / ศาสนา / กรุ๊ปเลือด</p>
+                                <p class="font-medium text-zinc-900 mt-0.5">ไทย • พุทธ • กรุ๊ปเลือด AB</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-zinc-400">แผนการเรียน</p>
+                                <p class="font-medium text-zinc-900 mt-0.5">วิทยาศาสตร์ - คณิตศาสตร์</p>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <p class="text-xs text-zinc-400">ภูมิลำเนา</p>
+                                <p class="font-medium text-zinc-900 mt-0.5">บ้านเลขที่ 41 หมู่ที่ 5 บ้านโคกน้อย ตำบลโคกใหญ่ อำเภอโนนสัง จังหวัดหนองบัวลำภู 39140</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-zinc-100">
+                            <p class="text-xs text-zinc-400 mb-2">ข้อมูลครอบครัว</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-600">
+                                <div class="bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
+                                    <span class="font-medium text-zinc-800">บิดา:</span> นายศักดิ์ศิลป์ สงวนศิลป์ (เกษตรกร)
+                                </div>
+                                <div class="bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
+                                    <span class="font-medium text-zinc-800">มารดา:</span> นางแพรวพราว สีแสน (เกษตรกร)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ทักษะ & บุคลิกภาพ -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- บุคลิกภาพ -->
+                        <div class="glass-card rounded-3xl p-6 space-y-4">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-sage-600"></i>
+                                <h3 class="font-semibold text-zinc-900 text-sm">บุคลิกภาพและจุดเด่น</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-full bg-sage-50 text-sage-800 text-xs font-medium border border-sage-200/70">ทำงานร่วมกับผู้อื่นได้ดี</span>
+                                <span class="px-3 py-1.5 rounded-full bg-sage-50 text-sage-800 text-xs font-medium border border-sage-200/70">ทักษะความเป็นผู้นำ</span>
+                                <span class="px-3 py-1.5 rounded-full bg-sage-50 text-sage-800 text-xs font-medium border border-sage-200/70">กล้าแสดงออก</span>
+                                <span class="px-3 py-1.5 rounded-full bg-sage-50 text-sage-800 text-xs font-medium border border-sage-200/70">เข้ากับสังคมได้ดี</span>
+                                <span class="px-3 py-1.5 rounded-full bg-sage-50 text-sage-800 text-xs font-medium border border-sage-200/70">จิตอาสาและเสียสละ</span>
+                            </div>
+                        </div>
+
+                        <!-- ทักษะคอมพิวเตอร์ -->
+                        <div class="glass-card rounded-3xl p-6 space-y-4">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="laptop" class="w-5 h-5 text-brand-600"></i>
+                                <h3 class="font-semibold text-zinc-900 text-sm">ทักษะด้านโปรแกรมคอมพิวเตอร์</h3>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-100">
+                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                    <span class="font-medium text-zinc-700">Microsoft Word</span>
+                                </div>
+                                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-100">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span class="font-medium text-zinc-700">Microsoft Excel</span>
+                                </div>
+                                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-100">
+                                    <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                    <span class="font-medium text-zinc-700">PowerPoint</span>
+                                </div>
+                                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-100">
+                                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                                    <span class="font-medium text-zinc-700">Adobe Photoshop</span>
+                                </div>
+                                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-100">
+                                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                                    <span class="font-medium text-zinc-700">Canva Design</span>
+                                </div>
+                                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-100">
+                                    <span class="w-2 h-2 rounded-full bg-zinc-800"></span>
+                                    <span class="font-medium text-zinc-700">CapCut Video</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: EDUCATION & ACADEMIC ACHIEVEMENTS -->
+        <section class="slide px-6 sm:px-12 lg:px-24 bg-white">
+            <div class="max-w-5xl mx-auto w-full my-auto space-y-6">
+                <div class="space-y-1 fade-up">
+                    <span class="text-xs font-en font-semibold tracking-widest text-sage-600 uppercase">03 • Education & Achievements</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-zinc-900">ประวัติการศึกษาและผลงานวิชาการ</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 fade-up delay-100">
+                    <!-- เส้นทางการศึกษา (Timeline) -->
+                    <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-7 space-y-6">
+                        <h3 class="font-semibold text-zinc-900 flex items-center gap-2">
+                            <i data-lucide="graduation-cap" class="w-5 h-5 text-sage-600"></i>
+                            เส้นทางการศึกษา
+                        </h3>
+
+                        <div class="relative pl-6 border-l-2 border-sage-200 space-y-6">
+                            <!-- ม.ปลาย -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-sage-600 ring-4 ring-white"></span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-sage-100 text-sage-800">ปัจจุบัน • ม.4 - ม.6</span>
+                                <h4 class="font-semibold text-zinc-900 text-sm mt-1">โรงเรียนโนนสังวิทยาคาร</h4>
+                                <p class="text-xs text-zinc-500">แผนการเรียนวิทยาศาสตร์ - คณิตศาสตร์</p>
+                                <p class="text-xs font-semibold text-sage-700 mt-1 font-en">GPAX (5 ภาคเรียน): 3.61</p>
+                            </div>
+
+                            <!-- ม.ต้น -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-zinc-300 ring-4 ring-white"></span>
+                                <span class="text-[11px] font-medium text-zinc-400">ระดับมัธยมศึกษาตอนต้น (ม.1 - ม.3)</span>
+                                <h4 class="font-semibold text-zinc-900 text-sm mt-0.5">โรงเรียนโนนสังวิทยาคาร</h4>
+                                <p class="text-xs font-semibold text-zinc-700 mt-0.5 font-en">GPA: 3.98</p>
+                            </div>
+
+                            <!-- ประถม -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-zinc-300 ring-4 ring-white"></span>
+                                <span class="text-[11px] font-medium text-zinc-400">ระดับประถมศึกษา (ป.1 - ป.6)</span>
+                                <h4 class="font-semibold text-zinc-900 text-sm mt-0.5">โรงเรียนบ้านโคกใหญ่</h4>
+                                <p class="text-xs font-semibold text-zinc-700 mt-0.5 font-en">GPA: 4.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ผลงานทางวิชาการและกีฬา -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+                        <h3 class="font-semibold text-zinc-900 flex items-center gap-2">
+                            <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+                            รางวัลและเกียรติบัตรที่ภาคภูมิใจ
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-1">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded">เหรียญทอง ชนะเลิศ</span>
+                                <p class="font-semibold text-zinc-900 pt-1">การแข่งขันต่อคำศัพท์ภาษาไทย (คำคม)</p>
+                                <p class="text-zinc-500">งานศิลปหัตถกรรมนักเรียน ระดับเขตพื้นที่การศึกษา ครั้งที่ 70</p>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-1">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-sage-600 bg-sage-50 px-2 py-0.5 rounded">รองชนะเลิศ อันดับ 1</span>
+                                <p class="font-semibold text-zinc-900 pt-1">โครงงานวิทยาศาสตร์ ระดับชั้น ม.ปลาย</p>
+                                <p class="text-zinc-500">กิจกรรมสัปดาห์วันวิทยาศาสตร์แห่งชาติ ประจำปีการศึกษา 2567</p>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-1">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-sage-600 bg-sage-50 px-2 py-0.5 rounded">รองชนะเลิศ อันดับ 1</span>
+                                <p class="font-semibold text-zinc-900 pt-1">พัฒนาทักษะทางคณิตศาสตร์สู่ความเป็นเลิศ</p>
+                                <p class="text-zinc-500">การแข่งขันคิดเลขเร็ว / สูตรคูณ โรงเรียนโนนสังวิทยาคาร</p>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-1">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded">คะแนนผ่านเกณฑ์ 93%</span>
+                                <p class="font-semibold text-zinc-900 pt-1">English Literacy for Students</p>
+                                <p class="text-zinc-500">สพม.เลย หนองบัวลำภู (Passed Online Course 2024)</p>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-1 sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-600 bg-zinc-200/70 px-2 py-0.5 rounded">ด้านกีฬาและสุขภาพ</span>
+                                    <p class="font-semibold text-zinc-900 pt-1">รองชนะเลิศอันดับ 1 ฟุตซอลหญิง รุ่นอายุไม่เกิน 18 ปี & คณะกรรมการตัดสินกีฬาตะกร้อ</p>
+                                </div>
+                                <span class="text-zinc-400 font-en shrink-0">2567</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: HOSPITAL INTERNSHIP & ACTIVITIES -->
+        <section class="slide px-6 sm:px-12 lg:px-24 bg-zinc-50/70">
+            <div class="max-w-5xl mx-auto w-full my-auto space-y-6">
+                <div class="space-y-1 fade-up">
+                    <span class="text-xs font-en font-semibold tracking-widest text-sage-600 uppercase">04 • Healthcare Experience & Activities</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-zinc-900">ประสบการณ์ด้านสุขภาพและกิจกรรมจิตอาสา</h2>
+                </div>
+
+                <!-- Highlight Box: Hospital Internship -->
+                <div class="glass-card rounded-3xl p-6 sm:p-7 border-l-4 border-l-sage-600 fade-up delay-100">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 text-xs font-semibold text-sage-700 bg-sage-50 px-3 py-1 rounded-full">
+                                <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+                                ประสบการณ์ตรงในสถานพยาบาล (18 - 22 สิงหาคม 2568)
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-zinc-900">ฝึกปฏิบัติงานช่วยงานการพยาบาลผู้ป่วย ณ โรงพยาบาลโนนสัง</h3>
+                            <p class="text-sm text-zinc-600 font-light leading-relaxed max-w-3xl">
+                                ผ่านการฝึกประสบการณ์ ณ กลุ่มงานการพยาบาล โรงพยาบาลโนนสัง จ.หนองบัวลำภู รวมระยะเวลา 5 วัน ได้เรียนรู้ขั้นตอนการดูแลผู้ป่วย การสื่อสารกับผู้สูงอายุ และสังเกตการณ์การทำงานของพี่พยาบาลอย่างใกล้ชิด
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Columns Activities -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up delay-200">
+                    <!-- Column 1 -->
+                    <div class="glass-card rounded-3xl p-5 space-y-3">
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="font-semibold text-zinc-900 text-sm">แกนนำ TO BE NUMBER ONE</h4>
+                        <ul class="text-xs text-zinc-600 space-y-2 font-light">
+                            <li>• นักเรียนแกนนำรณรงค์ป้องกันและแก้ไขปัญหายาเสพติด โรงเรียนโนนสังวิทยาคาร</li>
+                            <li>• นักเรียนผู้ช่วยวิทยากร โครงการพัฒนาศักยภาพแกนนำและสร้างเครือข่ายยุวมัคคุเทศก์ อ.โนนสัง</li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 2 -->
+                    <div class="glass-card rounded-3xl p-5 space-y-3">
+                        <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                            <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="font-semibold text-zinc-900 text-sm">อบรมด้านสุขภาพและกู้ชีพ</h4>
+                        <ul class="text-xs text-zinc-600 space-y-2 font-light">
+                            <li>• อบรมเชิงปฏิบัติการการปฐมพยาบาลและการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR)</li>
+                            <li>• แกนนำอบรมป้องกันการตั้งครรภ์ในวัยรุ่น และสร้างภูมิคุ้มกันภัยออนไลน์</li>
+                            <li>• ร่วมกิจกรรมเดิน-วิ่ง-ปั่น ป้องกันอัมพาต ครั้งที่ 10</li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 3 -->
+                    <div class="glass-card rounded-3xl p-5 space-y-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="hand-heart" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="font-semibold text-zinc-900 text-sm">กิจกรรมจิตอาสาเพื่อสังคม</h4>
+                        <ul class="text-xs text-zinc-600 space-y-2 font-light">
+                            <li>• จิตอาสาในงานพิธีสำคัญ ณ วัดป่าโคกใหญ่ อ.โนนสัง จ.หนองบัวลำภู</li>
+                            <li>• ตัวแทนนักเรียนร่วมกิจกรรมวันสำคัญทางพระพุทธศาสนา และอบรมครอบครัวอุ่นไอรัก</li>
+                            <li>• จิตอาสาพัฒนาและฟื้นฟูสถานศึกษา (กิจกรรม 5ส.)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: CONTACT & FOOTER -->
+        <section class="slide px-6 sm:px-12 lg:px-24 bg-white">
+            <div class="max-w-4xl mx-auto w-full my-auto text-center space-y-8">
+                <div class="space-y-3 fade-up">
+                    <span class="text-xs font-en font-semibold tracking-widest text-sage-600 uppercase">05 • Contact & Thank You</span>
+                    <h2 class="text-3xl sm:text-5xl font-bold text-zinc-900">ขอบคุณที่รับชมแฟ้มสะสมผลงาน</h2>
+                    <p class="text-sm sm:text-base text-zinc-500 max-w-xl mx-auto font-light">
+                        พร้อมเรียนรู้ เติบโต และมุ่งมั่นพัฒนาตนเองเพื่อก้าวสู่การเป็นบุคลากรทางการแพทย์และสาธารณสุขที่ดีในอนาคต
+                    </p>
+                </div>
+
+                <!-- Contact Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto fade-up delay-100">
+                    <!-- Phone -->
+                    <button onclick="copyText('098-793-4827', 'คัดลอกเบอร์โทรศัพท์แล้ว')" class="glass-card rounded-3xl p-6 hover:border-sage-400 transition-all group text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-600 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="phone" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs text-zinc-400">โทรศัพท์ (คลิกเพื่อคัดลอก)</p>
+                        <p class="text-sm font-semibold text-zinc-900 font-en">098-793-4827</p>
+                    </button>
+
+                    <!-- Email -->
+                    <button onclick="copyText('Pit23chayathida@gmail.com', 'คัดลอกอีเมลแล้ว')" class="glass-card rounded-3xl p-6 hover:border-sage-400 transition-all group text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs text-zinc-400">อีเมล (คลิกเพื่อคัดลอก)</p>
+                        <p class="text-sm font-semibold text-zinc-900 font-en break-all">Pit23chayathida@gmail.com</p>
+                    </button>
+
+                    <!-- Location -->
+                    <div class="glass-card rounded-3xl p-6 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center">
+                            <i data-lucide="map-pin" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs text-zinc-400">ที่อยู่ปัจจุบัน</p>
+                        <p class="text-sm font-semibold text-zinc-900">อ.โนนสัง จ.หนองบัวลำภู</p>
+                    </div>
+                </div>
+
+                <!-- GitHub Pages Ready Badge -->
+                <div class="pt-6 fade-up delay-200">
+                    <button onclick="goToSlide(0)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-medium transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>กลับสู่หน้าแรก</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Controls (Arrows & Dots) -->
+    <footer class="fixed bottom-0 left-0 right-0 z-50 h-16 px-6 sm:px-12 flex items-center justify-between pointer-events-none">
+        <!-- Keyboard / Swipe Hint -->
+        <div class="hidden sm:flex items-center gap-2 text-xs text-zinc-400 pointer-events-auto">
+            <span class="px-2 py-0.5 rounded border border-zinc-200 bg-white font-en text-[10px]">←</span>
+            <span class="px-2 py-0.5 rounded border border-zinc-200 bg-white font-en text-[10px]">→</span>
+            <span>ใช้ปุ่มลูกศรหรือปัดหน้าจอเพื่อเปลี่ยนสไลด์</span>
+        </div>
+
+        <!-- Pagination Dots -->
+        <div class="flex items-center gap-2 mx-auto sm:mx-0 pointer-events-auto bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-zinc-200/80 shadow-sm" id="dots-container">
+            <button onclick="goToSlide(0)" class="dot-btn w-6 h-2 rounded-full bg-sage-600 transition-all" aria-label="สไลด์ 1"></button>
+            <button onclick="goToSlide(1)" class="dot-btn w-2 h-2 rounded-full bg-zinc-300 hover:bg-zinc-400 transition-all" aria-label="สไลด์ 2"></button>
+            <button onclick="goToSlide(2)" class="dot-btn w-2 h-2 rounded-full bg-zinc-300 hover:bg-zinc-400 transition-all" aria-label="สไลด์ 3"></button>
+            <button onclick="goToSlide(3)" class="dot-btn w-2 h-2 rounded-full bg-zinc-300 hover:bg-zinc-400 transition-all" aria-label="สไลด์ 4"></button>
+            <button onclick="goToSlide(4)" class="dot-btn w-2 h-2 rounded-full bg-zinc-300 hover:bg-zinc-400 transition-all" aria-label="สไลด์ 5"></button>
+            <button onclick="goToSlide(5)" class="dot-btn w-2 h-2 rounded-full bg-zinc-300 hover:bg-zinc-400 transition-all" aria-label="สไลด์ 6"></button>
+        </div>
+
+        <!-- Prev / Next Buttons -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="prev-btn" onclick="prevSlide()" class="w-10 h-10 rounded-full bg-white border border-zinc-200 shadow-sm flex items-center justify-center text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all" aria-label="ก่อนหน้า">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button id="next-btn" onclick="nextSlide()" class="w-10 h-10 rounded-full bg-zinc-900 text-white shadow-sm flex items-center justify-center hover:bg-sage-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all" aria-label="ถัดไป">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Toast Notification (แทนการใช้ alert) -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">คัดลอกข้อความสำเร็จ</span>
+    </div>
+
+    <script>
+        // เรียกใช้งานไอคอน Lucide
+        lucide.createIcons();
+
+        let currentSlide = 0;
+        const totalSlides = 6;
+        const slider = document.getElementById('slider');
+        const slides = document.querySelectorAll('.slide');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const dotBtns = document.querySelectorAll('.dot-btn');
+        const currentSlideNum = document.getElementById('current-slide-num');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateUI() {
+            // เลื่อนตำแหน่งสไลด์
+            slider.style.transform = `translateX(-${currentSlide * 100}vw)`;
+
+            // อัปเดตคลาส active เพื่อเล่นแอนิเมชัน
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0; // รีเซ็ตการเลื่อนแนวตั้งเมื่อเปลี่ยนสไลด์
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // อัปเดตปุ่มเมนูด้านบน
+            navBtns.forEach((btn, index) => {
+                if (index === currentSlide) {
+                    btn.classList.add('bg-white', 'text-zinc-900', 'shadow-sm');
+                    btn.classList.remove('text-zinc-500', 'hover:text-zinc-900');
+                } else {
+                    btn.classList.remove('bg-white', 'text-zinc-900', 'shadow-sm');
+                    btn.classList.add('text-zinc-500', 'hover:text-zinc-900');
+                }
+            });
+
+            // อัปเดตจุดไข่ปลาด้านล่าง
+            dotBtns.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.remove('w-2', 'bg-zinc-300');
+                    dot.classList.add('w-6', 'bg-sage-600');
+                } else {
+                    dot.classList.remove('w-6', 'bg-sage-600');
+                    dot.classList.add('w-2', 'bg-zinc-300');
+                }
+            });
+
+            // อัปเดตตัวเลขและ Progress Bar
+            currentSlideNum.textContent = String(currentSlide + 1).padStart(2, '0');
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            // ปิดปุ่มย้อนกลับ/ถัดไปเมื่ออยู่หน้าแรกหรือหน้าสุดท้าย
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateUI();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        // รองรับการกดปุ่มลูกศรบนคีย์บอร์ด
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // รองรับการปัดหน้าจอ (Touch Swipe) บนมือถือและแท็บเล็ต
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        slider.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        slider.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const threshold = 50; // ระยะปัดขั้นต่ำ
+            if (touchEndX < touchStartX - threshold) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + threshold) {
+                prevSlide();
+            }
+        }
+
+        // ฟังก์ชันคัดลอกข้อความลง Clipboard พร้อมแสดง Toast
+        function copyText(text, message) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // เริ่มต้นทำงาน
+        updateUI();
+    </script>
+</body>
+</html>
